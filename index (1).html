@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Anbu Wellness Assistant · அன்பு வெல்னஸ் அசிஸ்டன்ட்</title>
+    <style>
+      :root {
+        --bg: #e9f5f3;
+        --card: #fff;
+        --ink: #17383a;
+        --acc: #1f7a76;
+        --lot: #e98fa3;
+        --fs: 18px;
+      }
+      body.dark {
+        --bg: #0f1f21;
+        --card: #18302f;
+        --ink: #e6f4f1;
+        --acc: #3fb5ad;
+      }
+      body.big {
+        --fs: 25px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font:
+          var(--fs)/1.55 system-ui,
+          "Noto Sans Tamil",
+          sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 15% 10%, #f9d5dd66, transparent 40%),
+          radial-gradient(circle at 90% 80%, #9fdcd266, transparent 45%),
+          var(--bg);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.15em;
+      }
+      h2 {
+        margin: 0.2em 0;
+      }
+      main {
+        max-width: 920px;
+        margin: auto;
+        padding: 8px 16px 40px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      button,
+      .btn {
+        font: inherit;
+        border: 0;
+        border-radius: 18px;
+        padding: 12px 16px;
+        background: var(--acc);
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+      }
+      header button {
+        padding: 8px 12px;
+        background: var(--card);
+        color: var(--ink);
+      }
+      .tile {
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 4px 14px #0002;
+        min-height: 120px;
+      }
+      .tile span {
+        display: block;
+        font-size: 2.1em;
+      }
+      .big {
+        width: 100%;
+        font-size: 1.3em;
+        padding: 22px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 22px;
+        padding: 16px;
+        margin: 12px 0;
+        box-shadow: 0 4px 14px #0002;
+      }
+      .alert {
+        border: 3px solid #d62828;
+      }
+      .hero {
+        text-align: center;
+        padding: 8px;
+      }
+      .msg {
+        padding: 8px 14px;
+        border-radius: 16px;
+        margin: 8px 0;
+        max-width: 88%;
+      }
+      .me {
+        background: var(--acc);
+        color: #fff;
+        margin-left: auto;
+      }
+      .bot {
+        background: #0001;
+      }
+      input,
+      textarea {
+        font: inherit;
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0;
+        border-radius: 14px;
+        border: 2px solid var(--acc);
+        background: var(--card);
+        color: var(--ink);
+      }
+      input[type="checkbox"] {
+        width: auto;
+        transform: scale(1.5);
+        margin: 8px;
+      }
+      :focus-visible {
+        outline: 4px solid var(--lot);
+        outline-offset: 2px;
+      }
+      canvas {
+        width: 100%;
+        background: #fff;
+        border-radius: 16px;
+        touch-action: none;
+      }
+      #orb {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        margin: 24px auto;
+        background: radial-gradient(#ffe3e9, var(--lot));
+        transform: scale(1);
+      }
+      .c {
+        text-align: center;
+      }
+      .bars {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        height: 110px;
+      }
+      .bars i {
+        flex: 1;
+        background: var(--lot);
+        border-radius: 8px 8px 0 0;
+        min-height: 4px;
+      }
+      .arena {
+        position: relative;
+        height: 320px;
+        overflow: hidden;
+        border-radius: 16px;
+        background: linear-gradient(#cfeff0, #eaf7f2);
+      }
+      .bub {
+        position: absolute;
+        bottom: -60px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        padding: 0;
+        background: #fffa;
+        font-size: 1.5em;
+        animation: up 5s linear forwards;
+      }
+      @keyframes up {
+        to {
+          bottom: 110%;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bub {
+          animation-duration: 12s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🪷 Anbu Wellness · அன்பு</h1>
+      <div class="row">
+        <button
+          onclick="setL(L() === 'ta' ? 'en' : 'ta')"
+          data-say="Language button. Switch between Tamil and English."
+        >
+          🌐
+        </button>
+        <button onclick="tg('dark')" data-say="Dark mode button">🌙</button>
+        <button onclick="tg('big')" data-say="Large text button">A+</button>
+        <button onclick="home()" data-say="Home button. Go to the main screen.">
+          🏠
+        </button>
+      </div>
+    </header>
+    <main id="m"></main>
+    <script src="content.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s),
+        M = $("#m"),
+        L = () => localStorage.lang || "",
+        T = (e, t) => (L() === "ta" ? t : e);
+      const G = (k, d) => {
+          try {
+            return JSON.parse(localStorage[k]) ?? d;
+          } catch {
+            return d;
+          }
+        },
+        P = (k, v) => (localStorage[k] = JSON.stringify(v));
+      const esc = (s) =>
+        String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+      const ymd = (d) => d.toLocaleDateString("en-CA"),
+        today = () => ymd(new Date());
+      let last,
+        bt,
+        tm,
+        sn,
+        col = "#1f7a76",
+        mode_ = "chat",
+        hist = [],
+        aiOK = true;
+
+      /* ---------- speech: every button says its own name ---------- */
+      function say(t) {
+        if (!window.speechSynthesis || !t) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(t);
+        u.lang = /[\u0B80-\u0BFF]/.test(t) ? "ta-IN" : "en-IN";
+        speechSynthesis.speak(u);
+      }
+      const hear = (e) => {
+        const b =
+          e.target.closest && e.target.closest("button,input,textarea,a");
+        if (!b || b === last) return;
+        last = b;
+        setTimeout(() => (last = 0), 1500);
+        say(
+          b.dataset.say ||
+            b.getAttribute("aria-label") ||
+            b.textContent ||
+            b.placeholder,
+        );
+      };
+      ["focusin", "mouseover", "touchstart"].forEach((v) =>
+        addEventListener(v, hear, { passive: true }),
+      );
+      const note = (t) => {
+        const s = $("#st");
+        if (s) s.textContent = t;
+        say(t);
+      };
+
+      /* ---------- content ---------- */
+      const MENU = [
+        [
+          "chat",
+          "💬",
+          "Chat",
+          "உரையாடல்",
+          "Type how you feel.",
+          "உங்கள் உணர்வை எழுதுங்கள்.",
+        ],
+        ["voice", "🎙️", "Voice", "குரல்", "Speak with Anbu.", "அன்புடன் பேசுங்கள்."],
+        [
+          "breath",
+          "🌬️",
+          "Breathing",
+          "மூச்சுப் பயிற்சி",
+          "Start a guided breathing exercise.",
+          "வழிகாட்டும் மூச்சுப் பயிற்சியைத் தொடங்குங்கள்.",
+        ],
+        [
+          "books",
+          "📚",
+          "Books",
+          "புத்தகங்கள்",
+          "Which book would you like to read?",
+          "எந்த புத்தகம் படிக்க வேண்டும்?",
+        ],
+        [
+          "articles",
+          "📰",
+          "Articles",
+          "கட்டுரைகள்",
+          "Which article would you like to read?",
+          "எந்த கட்டுரை படிக்க வேண்டும்?",
+        ],
+        [
+          "support",
+          "🤝",
+          "Wellness Support",
+          "ஆதரவு",
+          "Helpline numbers and your trusted person.",
+          "உதவி எண்களும் நம்பிக்கையான நபரும்.",
+        ],
+        [
+          "aram",
+          "🌿",
+          "Anbu Aram",
+          "அன்பு அறம்",
+          "Calming games and drawing.",
+          "அமைதியான விளையாட்டுகள், ஓவியம்.",
+        ],
+        [
+          "daily",
+          "🌤️",
+          "Daily Care",
+          "தினசரி பராமரிப்பு",
+          "Mood, gratitude, checklist and streak.",
+          "மனநிலை, நன்றி, பட்டியல், தொடர் நாட்கள்.",
+        ],
+        [
+          "tools",
+          "🧘",
+          "Relax",
+          "ஓய்வு",
+          "Grounding, sleep, focus timer and sounds.",
+          "அமைதி, தூக்கம், கவனம், ஒலிகள்.",
+        ],
+      ];
+      const AFF = [
+        [
+          "I am doing my best, and that is enough.",
+          "நான் என் சிறந்ததைச் செய்கிறேன், அதுவே போதும்.",
+        ],
+        [
+          "Small steps still move me forward.",
+          "சிறிய அடிகளும் என்னை முன்னே கொண்டு செல்கின்றன.",
+        ],
+        ["I deserve rest and kindness.", "எனக்கு ஓய்வும் அன்பும் தகும்."],
+        ["This feeling will pass.", "இந்த உணர்வும் கடந்து போகும்."],
+        ["I can start again at any moment.", "நான் எந்த நேரமும் மீண்டும் தொடங்கலாம்."],
+      ];
+      const aff = (o = 0) => T(...AFF[(new Date().getDate() + o) % 5]);
+      const GR = [
+        "Look around and name 5 things you can see.",
+        "Notice 4 things you can touch, and feel their texture.",
+        "Listen for 3 sounds around you.",
+        "Find 2 things you can smell, or remember 2 smells you like.",
+        "Notice 1 thing you can taste, then take a slow deep breath. You are safe in this moment.",
+      ];
+      const SL = [
+        "Put your phone away and dim the lights.",
+        "Lie down comfortably and let your shoulders drop.",
+        "Breathe in for four counts, out for six. Repeat five times.",
+        "Relax your face, jaw, neck and arms, one by one.",
+        "Relax your legs and feet. Let the bed hold your weight.",
+        "Think of one good thing from today, then let your thoughts drift like clouds.",
+      ];
+      const TIPS = [
+        "Break big tasks into 25-minute focus blocks.",
+        "Write a top-three list each morning.",
+        "Stand up and stretch every hour.",
+        "Say no to one non-essential thing today.",
+        "Between tasks, take three slow breaths.",
+        "End your work or study with a note of what went well.",
+      ];
+      const MOODS = ["Very low", "Low", "Okay", "Good", "Great"],
+        EM = ["😢", "😕", "😐", "🙂", "😄"];
+      const CK = [
+        "Drink water",
+        "Take a walk",
+        "Eat a proper meal",
+        "Sleep on time",
+      ];
+      const CR =
+        /suicid|kill myself|end my life|want to die|தற்கொலை|சாகணும்|சாக வேண்டும்|உயிரை மாய்/i;
+
+      /* ---------- navigation ---------- */
+      const V = {
+        chat: () => chatV("chat"),
+        voice: () => chatV("voice"),
+        breath,
+        books,
+        articles,
+        support,
+        aram,
+        daily,
+        tools,
+      };
+      function stop() {
+        clearTimeout(bt);
+        clearInterval(tm);
+        stopSound();
+        speechSynthesis.cancel();
+      }
+      function go(id) {
+        stop();
+        const x = MENU.find((m) => m[0] === id);
+        V[id]();
+        say(T(x[4], x[5]));
+      }
+      function setL(l) {
+        localStorage.lang = l;
+        home();
+      }
+      function tg(k) {
+        localStorage[k] = localStorage[k] ? "" : "1";
+        document.body.classList.toggle(k, !!localStorage[k]);
+      }
+      function langV() {
+        M.innerHTML = `<div class="hero"><h2>Choose your language · மொழியைத் தேர்ந்தெடுங்கள்</h2></div><div class="row"><button class="big" onclick="setL('en')" data-say="English button">English</button><button class="big" onclick="setL('ta')" data-say="தமிழ் பட்டன்">தமிழ்</button></div>`;
+        say("Choose your language. English button or Tamil button.");
+      }
+      function home() {
+        stop();
+        if (!L()) return langV();
+        M.innerHTML =
+          `<section class="hero"><svg viewBox="0 0 120 80" width="170" aria-hidden="true"><g fill="#e98fa3"><ellipse cx="60" cy="46" rx="13" ry="30"/><ellipse cx="60" cy="46" rx="13" ry="30" transform="rotate(-38 60 70)" opacity=".8"/><ellipse cx="60" cy="46" rx="13" ry="30" transform="rotate(38 60 70)" opacity=".8"/></g><path d="M8 72Q60 58 112 72" stroke="#1f7a76" stroke-width="4" fill="none"/></svg><h2>${T("Welcome. Take a slow breath.", "வணக்கம். மெதுவாக மூச்சு விடுங்கள்.")}</h2><p>${aff()}</p></section><div class="grid">` +
+          MENU.map(
+            (x) =>
+              `<button class="tile" onclick="go('${x[0]}')" data-say="${T(x[2] + " button. " + x[4], x[3] + " பட்டன். " + x[5])}"><span>${x[1]}</span>${T(x[2], x[3])}</button>`,
+          ).join("") +
+          `</div>`;
+        say(
+          T(
+            "Anbu Wellness. Choose an option.",
+            "அன்பு வெல்னஸ். ஒரு விருப்பத்தைத் தேர்ந்தெடுங்கள்.",
+          ),
+        );
+      }
+
+      /* ---------- chat + voice ---------- */
+      function chatV(m) {
+        mode_ = m;
+        hist = [];
+        M.innerHTML =
+          `<div class="card"><div id="log" aria-live="polite"></div><p id="st" role="status"></p></div>` +
+          (m === "voice"
+            ? `<button class="big" onclick="listen()" data-say="${T("Microphone button. Tap, then speak.", "மைக் பட்டன். தட்டிவிட்டுப் பேசுங்கள்.")}">🎙️ ${T("Tap and speak", "தட்டி பேசுங்கள்")}</button>`
+            : `<textarea id="tx" rows="2" placeholder="${T("How are you feeling today?", "இன்று எப்படி உணர்கிறீர்கள்?")}"></textarea><button onclick="sendTx()" data-say="${T("Send button", "அனுப்பு பட்டன்")}">${T("Send", "அனுப்பு")}</button>`);
+        chk();
+      }
+      async function chk() {
+        try {
+          aiOK = (await (await fetch("/api/status")).json()).ai;
+        } catch {
+          aiOK = false;
+        }
+        if (!aiOK)
+          note(
+            T(
+              "API key not set. Add OPENAI_API_KEY to the .env file.",
+              "API key அமைக்கப்படவில்லை. .env கோப்பில் OPENAI_API_KEY சேர்க்கவும்.",
+            ),
+          );
+      }
+      const add = (c, t) =>
+        $("#log").insertAdjacentHTML(
+          "beforeend",
+          `<div class="msg ${c}">${esc(t)}</div>`,
+        );
+      function sendTx() {
+        const v = $("#tx").value.trim();
+        if (v) {
+          $("#tx").value = "";
+          ask(v);
+        }
+      }
+      async function ask(t) {
+        add("me", t);
+        if (CR.test(t)) help();
+        hist.push({ role: "user", content: t });
+        if (!aiOK) return note(T("API key not set.", "API key அமைக்கப்படவில்லை."));
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ messages: hist, lang: L(), mode: mode_ }),
+          });
+          const j = await r.json();
+          if (!r.ok) throw Error(j.error);
+          hist.push({ role: "assistant", content: j.reply });
+          add("bot", j.reply);
+          if (mode_ === "voice") say(j.reply);
+        } catch (e) {
+          note(e.message);
+        }
+      }
+      function listen() {
+        speechSynthesis.cancel();
+        if (!aiOK) return note(T("API key not set.", "API key அமைக்கப்படவில்லை."));
+        const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!R)
+          return note(
+            T(
+              "Voice input needs Chrome or Edge.",
+              "Voice input க்கு Chrome அல்லது Edge தேவை.",
+            ),
+          );
+        const r = new R();
+        r.lang = L() === "ta" ? "ta-IN" : "en-IN";
+        r.onresult = (e) => ask(e.results[0][0].transcript);
+        r.onerror = (e) => note("Microphone: " + e.error);
+        r.start();
+        $("#st").textContent = T("Listening...", "கேட்கிறேன்...");
+      }
+      async function help() {
+        const c = G("contact", {});
+        $("#log").insertAdjacentHTML(
+          "beforeend",
+          `<div class="card alert">${T("You are not alone. Please call now: ", "நீங்கள் தனியாக இல்லை. இப்போது அழையுங்கள்: ")}<a href="tel:14416">Tele-MANAS 14416</a> · <a href="tel:112">112</a></div>`,
+        );
+        say(
+          T(
+            "You are not alone. Please call Tele-MANAS, one four four one six, or one one two.",
+            "நீங்கள் தனியாக இல்லை. தயவுசெய்து 14416 அல்லது 112 எண்ணை அழையுங்கள்.",
+          ),
+        );
+        if (!c.email) return;
+        try {
+          const r = await fetch("/api/alert", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ to: c.email, name: c.name }),
+          });
+          if (!r.ok) throw 0;
+        } catch {
+          $("#log").insertAdjacentHTML(
+            "beforeend",
+            `<div class="card">${T("Email service not set up.", "Email சேவை அமைக்கப்படவில்லை.")} <a href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Please check in on me")}&body=${encodeURIComponent("I am having a hard time. Please call me.")}">${T("Open an email to your trusted person", "நம்பிக்கையான நபருக்கு email திறக்க")}</a></div>`,
+          );
+        }
+      }
+
+      /* ---------- breathing + guided reader ---------- */
+      function breath() {
+        M.innerHTML = `<div class="card c"><div id="orb"></div><h2 id="bs">${T("Ready when you are", "தயாரா")}</h2><button onclick="bstart()" data-say="${T("Start breathing button", "மூச்சுப் பயிற்சி தொடங்கு பட்டன்")}">${T("Start", "தொடங்கு")}</button> <button onclick="stop()" data-say="${T("Stop button", "நிறுத்து பட்டன்")}">${T("Stop", "நிறுத்து")}</button></div>`;
+      }
+      function bstart() {
+        let n = 0;
+        const q = [
+          [T("Breathe in", "மூச்சை உள்ளிழுங்கள்"), 4, 1.5],
+          [T("Hold", "நிறுத்துங்கள்"), 4, 1.5],
+          [T("Breathe out", "மெதுவாக விடுங்கள்"), 6, 1],
+        ];
+        (function step() {
+          if (n >= 15) {
+            $("#bs").textContent = T("Well done.", "நன்று.");
+            return say(T("Well done.", "நன்று."));
+          }
+          const [t, s, z] = q[n++ % 3],
+            o = $("#orb");
+          $("#bs").textContent = t;
+          say(t);
+          o.style.transition = `transform ${s}s ease-in-out`;
+          o.style.transform = `scale(${z})`;
+          bt = setTimeout(step, s * 1000);
+        })();
+      }
+      function reader(title, steps, back) {
+        let i = 0;
+        const draw = () => {
+          M.innerHTML = `<div class="card"><h2>${esc(title)}</h2><p>${esc(steps[i])}</p><small>${i + 1} / ${steps.length}</small></div><div class="row"><button onclick="R(-1)" data-say="${T("Back button", "பின் பட்டன்")}">◀ ${T("Back", "பின்")}</button><button onclick="R(0)" data-say="${T("Read aloud button", "படிக்க பட்டன்")}">🔊 ${T("Read aloud", "படிக்க")}</button><button onclick="R(1)" data-say="${T("Next button", "அடுத்து பட்டன்")}">${T("Next", "அடுத்து")} ▶</button><button onclick="${back}()" data-say="${T("Close button", "மூடு பட்டன்")}">${T("Close", "மூடு")}</button></div>`;
+          say(steps[i]);
+        };
+        window.R = (d) => {
+          if (d) {
+            i = Math.min(steps.length - 1, Math.max(0, i + d));
+            draw();
+          } else say(steps[i]);
+        };
+        draw();
+      }
+
+      /* ---------- books + articles (data lives in content.js) ---------- */
+      function shelf(kind) {
+        const list = kind === "books" ? BOOKS : ARTS;
+        const open = (i) => (kind === "books" ? `book(${i})` : `pager('arts',${i},0)`);
+        const word = kind === "books" ? T("Book button.", "புத்தகம் பட்டன்.") : T("Article button.", "கட்டுரை பட்டன்.");
+        M.innerHTML =
+          `<div class="grid">` +
+          list
+            .map(
+              (x, i) =>
+                `<button class="tile" onclick="${open(i)}" data-say="${esc(x.title)}. ${word}"><span>${x.cover || "📖"}</span>${esc(x.title)}${x.author ? `<br><small>${esc(x.author)}</small>` : ""}</button>`,
+            )
+            .join("") +
+          `</div>`;
+      }
+      function books() {
+        shelf("books");
+      }
+      function articles() {
+        shelf("arts");
+      }
+      function book(i) {
+        const b = BOOKS[i];
+        M.innerHTML = `<div class="card"><h2>${esc(b.title)}</h2><p>${esc(b.author || "")}</p></div><div class="row">
+          <button onclick="pager('books',${i},0)" data-say="${T("Book summary button", "புத்தக சுருக்கம் பட்டன்")}">📝 ${T("Book summary", "சுருக்கம்")}</button>
+          <a class="btn" target="_blank" rel="noopener" href="https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(b.title)}">📖 ${T("Free public-domain text", "இலவச முழு நூல்")}</a>
+          <button onclick="books()">${T("Back", "பின்")}</button></div>`;
+        say(b.title + ". " + T("Choose book summary or the free text.", "சுருக்கம் அல்லது இலவச நூலைத் தேர்ந்தெடுங்கள்."));
+      }
+      function pager(kind, i, p) {
+        const a = (kind === "books" ? BOOKS : ARTS)[i],
+          pg = a.pages[p],
+          last = a.pages.length - 1,
+          back = kind === "books" ? `book(${i})` : "articles()";
+        window.curPg = pg.h + ". " + pg.p.join(" "); // text for Read aloud
+        const pic = pg.img
+          ? /\.(jpe?g|png|svg|webp)$/i.test(pg.img)
+            ? `<img src="${pg.img}" alt="${esc(pg.alt || "")}" style="max-width:100%;border-radius:16px">`
+            : `<div style="font-size:5em;text-align:center" aria-hidden="true">${pg.img}</div>`
+          : "";
+        M.innerHTML = `<div class="card"><h2>${esc(a.title)}</h2>${pic}<h3>${esc(pg.h)}</h3>
+          ${pg.p.map((t) => `<p>${esc(t)}</p>`).join("")}
+          <small>${T("Page", "பக்கம்")} ${p + 1} / ${a.pages.length}</small></div>
+          <div class="row">
+          ${p > 0 ? `<button onclick="pager('${kind}',${i},${p - 1})" data-say="${T("Previous page button", "முந்தைய பக்கம் பட்டன்")}">◀ ${T("Back", "பின்")}</button>` : ""}
+          <button onclick="say(curPg)" data-say="${T("Read aloud button", "படிக்க பட்டன்")}">🔊 ${T("Read aloud", "படிக்க")}</button>
+          ${p < last ? `<button onclick="pager('${kind}',${i},${p + 1})" data-say="${T("Next page button", "அடுத்த பக்கம் பட்டன்")}">${T("Next", "அடுத்து")} ▶</button>` : ""}
+          <button onclick="${back}" data-say="${T("Close button", "மூடு பட்டன்")}">${T("Close", "மூடு")}</button></div>`;
+        say(curPg);
+      }
+
+      /* ---------- wellness support + trusted person ---------- */
+      function support() {
+        const c = G("contact", {});
+        M.innerHTML = `<div class="card"><h2>Tele-MANAS</h2><p>${T("Free, confidential, 24x7, many languages.", "இலவசம், ரகசியம், 24x7, பல மொழிகள்.")}</p><div class="row"><a class="btn" href="tel:14416">📞 14416</a><a class="btn" href="tel:18008914416">📞 1-800-891-4416</a></div><a href="https://telemanas.mohfw.gov.in/home" target="_blank" rel="noopener">telemanas.mohfw.gov.in</a></div>
+ <div class="card"><h2>${T("Emergency", "அவசரம்")}</h2><a class="btn" href="tel:112">📞 112</a></div>
+ <div class="card"><h2>${T("Trusted person", "நம்பிக்கையான நபர்")}</h2><p>${T("If you tell Anbu you are thinking of ending your life, this person is emailed.", "உயிரை மாய்த்துக்கொள்ளும் எண்ணத்தை அன்புவிடம் சொன்னால், இந்த நபருக்கு email அனுப்பப்படும்.")}</p><input id="cn" placeholder="${T("Name", "பெயர்")}" value="${esc(c.name || "")}"><input id="ce" type="email" placeholder="Email" value="${esc(c.email || "")}"><button onclick="P('contact',{name:$('#cn').value,email:$('#ce').value});say(T('Saved.','சேமிக்கப்பட்டது.'))" data-say="${T("Save contact button", "சேமி பட்டன்")}">${T("Save contact", "சேமி")}</button></div>`;
+      }
+
+      /* ---------- Anbu Aram: calming activities ---------- */
+      function aram() {
+        M.innerHTML = `<div class="grid"><button class="tile" onclick="drawPad()" data-say="${T("Drawing pad button. Draw freely.", "ஓவியப் பலகை பட்டன். சுதந்திரமாக வரையுங்கள்.")}"><span>🎨</span>${T("Drawing pad", "ஓவியம்")}</button><button class="tile" onclick="bubbles()" data-say="${T("Bubble pop button. Pop calming bubbles.", "குமிழி விளையாட்டு பட்டன்.")}"><span>🫧</span>${T("Bubble pop", "குமிழிகள்")}</button></div>`;
+      }
+      function drawPad() {
+        const C = [
+          ["#1f7a76", "Teal"],
+          ["#e98fa3", "Pink"],
+          ["#f4a261", "Orange"],
+          ["#3d5a80", "Blue"],
+        ];
+        M.innerHTML =
+          `<div class="card"><canvas id="cv" width="800" height="500" aria-label="Drawing pad"></canvas></div>
+           <p id="st" role="status"></p><div class="row">` +
+          C.map((c) => `<button style="background:${c[0]}" onclick="col='${c[0]}'" aria-label="${c[1]} colour">●</button>`).join("") +
+          `<button onclick="saveDraw()" data-say="${T("Save drawing button", "சேமி பட்டன்")}">💾 ${T("Save", "சேமி")}</button>
+           <button onclick="clearDraw()" data-say="${T("Clear button", "அழி பட்டன்")}">${T("Clear", "அழி")}</button></div>`;
+        const cv = $("#cv"),
+          x = cv.getContext("2d");
+        x.fillStyle = "#fff"; // white base, so the saved picture is not transparent
+        x.fillRect(0, 0, cv.width, cv.height);
+        x.lineWidth = 7;
+        x.lineCap = "round";
+        const old = G("drawing", null); // bring back the saved drawing
+        if (old) {
+          const img = new Image();
+          img.onload = () => x.drawImage(img, 0, 0);
+          img.src = old;
+        }
+        let dn = 0;
+        const pt = (e) => {
+          const r = cv.getBoundingClientRect();
+          return [((e.clientX - r.left) * cv.width) / r.width, ((e.clientY - r.top) * cv.height) / r.height];
+        };
+        cv.onpointerdown = (e) => {
+          dn = 1;
+          x.beginPath();
+          x.moveTo(...pt(e));
+        };
+        cv.onpointermove = (e) => {
+          if (dn) {
+            x.strokeStyle = col;
+            x.lineTo(...pt(e));
+            x.stroke();
+          }
+        };
+        cv.onpointerup = cv.onpointerleave = () => (dn = 0);
+      }
+      function saveDraw() {
+        try {
+          P("drawing", $("#cv").toDataURL("image/png"));
+          note(T("Drawing saved.", "ஓவியம் சேமிக்கப்பட்டது."));
+        } catch (e) {
+          note(T("Could not save. Storage is full.", "சேமிக்க முடியவில்லை."));
+        }
+      }
+      function clearDraw() {
+        const cv = $("#cv"),
+          x = cv.getContext("2d");
+        x.fillStyle = "#fff";
+        x.fillRect(0, 0, cv.width, cv.height);
+      }
+      let bubN = 0; // bubbles popped in this round
+      function bubbles() {
+        bubN = 0;
+        const best = G("bubbleBest", 0);
+        M.innerHTML = `<div class="card"><h2 id="sc" aria-live="polite">0</h2>
+          <p id="st" role="status">${T("Top score", "சிறந்த மதிப்பெண்")}: ${best}</p>
+          <div id="ar" class="arena"></div></div>
+          <button onclick="stopBubbles()" data-say="${T("Stop button. Ends the game and tells your score.", "நிறுத்து பட்டன். விளையாட்டை முடித்து மதிப்பெண் சொல்லும்.")}">⏹ ${T("Stop", "நிறுத்து")}</button>`;
+        clearInterval(tm);
+        tm = setInterval(() => {
+          const b = document.createElement("button");
+          b.className = "bub";
+          b.textContent = "🫧";
+          b.style.left = Math.random() * 85 + "%";
+          b.setAttribute("aria-label", T("Bubble", "குமிழி"));
+          b.onclick = () => {
+            b.remove();
+            $("#sc").textContent = ++bubN;
+            say(String(bubN));
+          };
+          $("#ar").append(b);
+          setTimeout(() => b.remove(), 5000);
+        }, 900);
+      }
+      function stopBubbles() {
+        clearInterval(tm);
+        document.querySelectorAll(".bub").forEach((b) => b.remove());
+        const best = G("bubbleBest", 0);
+        let msg = T(`You popped ${bubN} bubbles.`, `நீங்கள் ${bubN} குமிழிகளை உடைத்தீர்கள்.`);
+        if (bubN > best) {
+          P("bubbleBest", bubN); // save the new top score
+          msg += " " + T("New top score!", "புதிய சிறந்த மதிப்பெண்!");
+        } else msg += " " + T(`Top score: ${best}.`, `சிறந்த மதிப்பெண்: ${best}.`);
+        note(msg);
+      }
+
+      /* ---------- daily care: mood, gratitude, checklist, streak ---------- */
+      function mood(v) {
+        const m = G("mood", {});
+        m[today()] = v;
+        P("mood", m);
+        daily();
+        say(MOODS[v - 1] + ". " + T("Saved.", "சேமிக்கப்பட்டது."));
+      }
+      function saveG() {
+        const a = [...document.querySelectorAll(".gi")].map((i) => i.value),
+          all = G("grat", {});
+        all[today()] = a;
+        P("grat", all);
+        say(T("Saved.", "சேமிக்கப்பட்டது."));
+      }
+      function tick(i, v) {
+        const all = G("chk", {});
+        (all[today()] = all[today()] || {})[i] = v;
+        P("chk", all);
+        say(v ? T("Done", "முடிந்தது") : T("Unchecked", "நீக்கப்பட்டது"));
+      }
+      function daily() {
+        const m = G("mood", {}),
+          g = G("grat", {})[today()] || [],
+          ck = G("chk", {})[today()] || {},
+          D = G("days", []);
+        const days = [...Array(7)].map((_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - 6 + i);
+          return ymd(d);
+        });
+        let st = 0;
+        for (let d = new Date(); D.includes(ymd(d)); d.setDate(d.getDate() - 1))
+          st++;
+        M.innerHTML = `<div class="card"><h2>${T("Thought for today", "இன்றைய எண்ணம்")}</h2><p>${aff(1)}</p><p>🔥 ${st} ${T("day streak.", "நாள் தொடர்.")} ${st > 2 ? T("Wonderful consistency!", "அருமையான தொடர்ச்சி!") : T("Every day counts.", "ஒவ்வொரு நாளும் முக்கியம்.")}</p></div>
+ <div class="card"><h2>${T("How do you feel?", "எப்படி உணர்கிறீர்கள்?")}</h2><div class="row">${EM.map((e, i) => `<button onclick="mood(${i + 1})" aria-label="${MOODS[i]}">${e}</button>`).join("")}</div><div class="bars">${days.map((d) => `<i style="height:${(m[d] || 0) * 20}px"></i>`).join("")}</div><p>${T("Last 7 days", "கடந்த 7 நாட்கள்")}: ${days.map((d) => m[d] || "-").join(" ")}</p></div>
+ <div class="card"><h2>${T("3 things I am glad about", "இன்று மகிழ்ச்சியான 3 விஷயங்கள்")}</h2>${[0, 1, 2].map((i) => `<input class="gi" placeholder="${T("Thing", "விஷயம்")} ${i + 1}" value="${esc(g[i] || "")}">`).join("")}<button onclick="saveG()" data-say="${T("Save button", "சேமி பட்டன்")}">${T("Save", "சேமி")}</button></div>
+ <div class="card"><h2>${T("Self-care checklist", "சுய பராமரிப்பு")}</h2>${CK.map((x, i) => `<label><input type="checkbox" aria-label="${x}" ${ck[i] ? "checked" : ""} onchange="tick(${i},this.checked)"> ${x}</label><br>`).join("")}</div>`;
+      }
+
+      /* ---------- relax tools ---------- */
+      function tools() {
+        const b = (f, i, t) =>
+          `<button class="tile" onclick="${f}" data-say="${t} ${T("button", "பட்டன்")}"><span>${i}</span>${t}</button>`;
+        M.innerHTML = `<div class="grid">${b("reader('Grounding 5-4-3-2-1',GR,'tools')", "🌳", T("Grounding", "அமைதிப்படுத்து"))}${b("reader('Sleep wind-down',SL,'tools')", "🌙", T("Sleep wind-down", "தூக்கத்துக்கு"))}${b("reader('Stress relief tips',TIPS,'tools')", "💡", T("Stress tips", "மன அழுத்த குறிப்புகள்"))}${b("sound('rain')", "🌧️", T("Rain sound", "மழை ஒலி"))}${b("sound('waves')", "🌊", T("Ocean waves", "கடல் அலை"))}${b("stopSound()", "🔇", T("Stop sound", "ஒலி நிறுத்து"))}</div>
+ <div class="card c"><h2 id="tt">25:00</h2><button onclick="timer(25)" data-say="${T("Focus 25 minutes button", "25 நிமிட கவனம் பட்டன்")}">${T("Focus 25 min", "கவனம் 25")}</button> <button onclick="timer(5)" data-say="${T("Break 5 minutes button", "5 நிமிட இடைவெளி பட்டன்")}">${T("Break 5 min", "இடைவெளி 5")}</button></div>`;
+      }
+      function timer(min) {
+        clearInterval(tm);
+        let s = min * 60;
+        const o = $("#tt");
+        say(T(`${min} minutes started.`, `${min} நிமிடம் தொடங்கியது.`));
+        tm = setInterval(() => {
+          s--;
+          o.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+          if (s <= 0) {
+            clearInterval(tm);
+            say(
+              T(
+                "Time is up. Take three slow breaths.",
+                "நேரம் முடிந்தது. மூன்று முறை மெதுவாக மூச்சு விடுங்கள்.",
+              ),
+            );
+          }
+        }, 1000);
+      }
+      function sound(k) {
+        stopSound();
+        const ac = new AudioContext(),
+          n = ac.sampleRate * 2,
+          buf = ac.createBuffer(1, n, ac.sampleRate),
+          d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+        const s = ac.createBufferSource(),
+          f = ac.createBiquadFilter(),
+          g = ac.createGain();
+        s.buffer = buf;
+        s.loop = true;
+        f.type = k === "rain" ? "highpass" : "lowpass";
+        f.frequency.value = k === "rain" ? 1500 : 500;
+        g.gain.value = 0.25;
+        s.connect(f).connect(g).connect(ac.destination);
+        if (k === "waves") {
+          const l = ac.createOscillator(),
+            lg = ac.createGain();
+          l.frequency.value = 0.1;
+          lg.gain.value = 0.2;
+          l.connect(lg).connect(g.gain);
+          l.start();
+        }
+        s.start();
+        sn = ac;
+      }
+      function stopSound() {
+        if (sn) {
+          sn.close();
+          sn = 0;
+        }
+      }
+
+      /* ---------- start ---------- */
+      ["dark", "big"].forEach((k) =>
+        document.body.classList.toggle(k, !!localStorage[k]),
+      );
+      {
+        const D = G("days", []);
+        if (!D.includes(today())) {
+          D.push(today());
+          P("days", D.slice(-90));
+        }
+      }
+      home();
+    </script>
+  </body>
+</html>
