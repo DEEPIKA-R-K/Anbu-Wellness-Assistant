@@ -1,0 +1,6 @@
+{
+  "name": "anbu-wellness-assistant",
+  "version": "1.0.0",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "mammoth": "^1.13.0" }
+}

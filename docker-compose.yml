@@ -1,0 +1,14 @@
+services:
+  anbu:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./content:/app/content # edit Word files, refresh the browser, no rebuild needed
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
+      - CHAT_MODEL=${CHAT_MODEL:-}
+      - VOICE_MODEL=${VOICE_MODEL:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - ALERT_FROM=${ALERT_FROM:-}
